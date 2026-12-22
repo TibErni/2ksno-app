@@ -1,0 +1,44 @@
+{
+  "format": "2ksno-regles",
+  "version": 1,
+  "reglages": {
+    "objectif_mois": 800,
+    "contacts_par_jour": 4,
+    "delai_relance": 3,
+    "delai_abandon": 3,
+    "jours_tries": 7,
+    "ancre_contenu": "2026-12-22",
+    "prix_autorises": [60, 120, 220, 310, 380, 75, 160, 520],
+    "comptes_interdits": ["essai_interdit", "essai_cousin", "essai_voisin", "essai.studio", "essai_coloc", "essai_banque"],
+    "noms_interdits": ["Bidulo", "Ondin", "Zel"]
+  },
+  "textes": {
+    "dm": "# Essai : le style\n\n- Règles inventées, pour les tests seulement.\n- Écrire court.",
+    "vente": "# Essai : la vente\n\n- Une prod inventée : 60 €.",
+    "propositions": "# Essai : les ordres\n\n- « essai du jour » : tout relire, puis proposer A, B et C.",
+    "instagram": "# Essai : Instagram\n\n- Une seule visite, puis fermer.",
+    "journee": "# Essai : la journée\n\n- Un café, puis au travail."
+  },
+  "routines": [
+    { "cle": "cafe", "moment": "Matin", "titre": "Boire un café", "detail": "Un seul", "jours": [1, 2, 3, 4, 5, 6, 7], "alternance": null },
+    { "cle": "tri", "moment": "11 h", "titre": "Trier les messages", "detail": "Puis répondre", "jours": [1, 2, 3, 4, 5, 6, 7], "alternance": null },
+    { "cle": "semaine", "moment": "Lundi", "titre": "Préparer la semaine", "detail": "Sur une feuille", "jours": [1], "alternance": null },
+    { "cle": "paquets", "moment": "Après-midi", "titre": "Faire 2 paquets", "detail": "Un quart d'heure", "jours": [7, 1, 2, 3, 4], "alternance": null },
+    { "cle": "bonjour", "moment": "Soir", "titre": "Dire bonjour aux nouveaux", "detail": "Ceux de la veille", "jours": [1, 2, 3, 4, 5], "alternance": null },
+    { "cle": "video_longue", "moment": "Dans la journée", "titre": "Vidéo longue", "detail": "Une demi-heure", "jours": [1, 2, 3, 4, 5, 6, 7], "alternance": 0 },
+    { "cle": "video_courte", "moment": "Dans la journée", "titre": "Vidéo courte", "detail": "Cinq minutes", "jours": [1, 2, 3, 4, 5, 6, 7], "alternance": 1 },
+    { "cle": "carnet", "moment": "19 h", "titre": "Remplir le carnet", "detail": "Tout noter", "jours": [1, 2, 3, 4, 5, 6, 7], "alternance": null }
+  ],
+  "taches": [
+    { "titre": "Confirmer @essai_nova", "date": "2026-12-22", "pseudo": "essai_nova" },
+    { "titre": "Choisir un nouveau casque", "date": "2026-12-22", "detail": "Filaire ou non" },
+    { "titre": "Tenir les promesses à @essai_mars et @essai_venus", "date": "2026-12-22" },
+    { "titre": "Session @essai_nova", "date": "2026-12-23", "pseudo": "essai_nova" },
+    { "titre": "Point @essai_mars et @essai_venus", "date": "2026-12-27" },
+    { "titre": "Ranger le studio", "date": "2027-01-09" }
+  ],
+  "phrases_interdites": [
+    { "motif": "(?:j'ai|on a) (?:vu|croisé)[^.?!]*ton chat", "message": "ne pas parler de son chat" }
+  ],
+  "anciens_textes": {}
+}

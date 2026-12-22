@@ -1,0 +1,233 @@
+/* ---------- Rail ---------- */
+#rail { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 0 12px 20px; border-right: 1px solid var(--trait); }
+.rail-marque { display: flex; align-items: center; height: 73px; margin: 8px 0 19px; padding: 0 12px; font-weight: 800; font-size: 15px; letter-spacing: -.04em; user-select: none; }
+.rail-marque i { display: none; font-style: normal; }
+body:not(.rail-replie, .petit) .rail-marque { font-size: 22px; }
+body:not(.rail-replie, .petit) .rail-marque i { display: inline; }
+.rail-ecran { display: flex; align-items: center; gap: 16px; flex: none; height: 48px; margin: 4px 0; padding: 0 12px; border-radius: 8px; color: var(--texte); font-size: var(--t16); }
+.rail-ecran:hover { background: var(--piste); }
+.rail-ecran[aria-current] { font-weight: 700; }
+.rail-pousse { flex: 1; }
+.rail-icone { position: relative; flex: none; }
+.rail-nom { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rail-replie .rail-nom { display: none; }
+.rail-compte, .badge { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--pastille); color: var(--sur-pastille); font: 700 11px/18px var(--police); text-align: center; }
+.rail-compte { position: absolute; top: -7px; left: 13px; box-shadow: 0 0 0 2px var(--fond); }
+.rail-alerte { position: absolute; top: -2px; right: -3px; width: 9px; height: 9px; border-radius: 50%; background: var(--rond-a-trier); box-shadow: 0 0 0 2px var(--fond); }
+.rail-maj { color: var(--accent); font-size: var(--t13); font-weight: 600; }
+.rail-maj .rail-nom { white-space: normal; line-height: 1.25; }
+.rail-replie .rail-maj { flex-direction: column; justify-content: center; gap: 4px; height: 58px; margin-inline: -8px; padding: 0; font-size: 11px; }
+.rail-replie .rail-maj .rail-nom { display: block; text-align: center; }
+.rail-maj .rail-suite, .rail-replie .rail-fin { display: none; }
+body:not(.rail-replie, .petit) .rail-maj .rail-suite { display: block; font-size: var(--t12); font-weight: 400; }
+
+/* Le bord d'un panneau : rien au repos ; un trait et un chevron quand la souris ou le clavier y passe. */
+.poignee { position: absolute; top: 0; bottom: 0; width: 13px; z-index: 4; cursor: col-resize; touch-action: none; }
+.poignee::before { content: ""; position: absolute; inset: 0 auto 0 6px; width: 1px; background: transparent; }
+.poignee:hover::before, .poignee:focus-visible::before, .tirage .poignee:active::before { background: var(--accent); }
+.poignee:focus-visible { outline: none; }
+.poignee:focus-visible::before { width: 3px; left: 5px; }
+.poignee-rail { right: -7px; }
+.poignee-liste { left: calc(var(--liste) - 6px); }
+.poignee-fiche { right: calc(var(--fiche) - 7px); }
+.chevron { position: absolute; top: 50%; left: 50%; display: grid; place-items: center; width: 22px; height: 40px; margin: -20px 0 0 -11px; border-radius: 11px; background: var(--haut); color: var(--texte); opacity: 0; cursor: pointer; }
+.poignee:hover .chevron, .poignee:focus-visible .chevron { opacity: 1; }
+.tirage .chevron { opacity: 0 !important; }
+.rail-replie .poignee-rail .icone, .liste-replie .poignee-liste .icone, .fiche-replie .poignee-fiche .icone { transform: scaleX(-1); }
+.fiche-replie .poignee-fiche { right: 0; }
+.fiche-replie .poignee-fiche::before { left: 12px; }
+.fiche-replie .poignee-fiche .chevron { left: 0; }
+.tirage, .tirage * { cursor: col-resize !important; user-select: none !important; }
+.petit .poignee { display: none; }
+/* Juste après un clic sur le chevron : le deuxième clic d'un double-clic ne doit rien toucher. */
+.panneau-bascule, .panneau-bascule * { user-select: none; pointer-events: none; }
+
+/* ---------- Boutons ---------- */
+.bouton { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px; padding: 6px 16px; border-radius: 8px; font-weight: 600; text-align: center; white-space: nowrap; }
+.plein { background: var(--plein); color: var(--sur-plein); }
+.plein:hover { background: var(--plein-survol); }
+.gris { background: var(--haut); }
+.gris:hover { background: color-mix(in srgb, var(--haut) 88%, var(--texte)); }
+.bouton.danger { background: var(--haut); color: var(--a-trier); }
+.bouton:active { transform: scale(.98); }
+.bouton:disabled { opacity: .45; cursor: default; }
+[aria-busy="true"] { opacity: .6; cursor: progress; }
+.petit-bouton { font-weight: 400; padding-inline: 12px; }
+.texte-bouton { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; min-width: 36px; padding: 0 4px; border-radius: 8px; color: var(--accent); font-weight: 600; white-space: nowrap; }
+.texte-bouton:hover { color: color-mix(in srgb, var(--accent) 70%, var(--texte)); }
+.texte-bouton:disabled { opacity: .45; cursor: default; }
+.rond-bouton { display: inline-grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; color: var(--texte); }
+.rond-bouton:hover .icone { opacity: .7; }
+.boutons { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
+
+/* Un choix parmi quelques-uns : des pastilles au trait, celle du moment remplie. */
+.segments { display: inline-flex; flex-wrap: wrap; gap: 8px; }
+.segment { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; min-height: 36px; padding: 0 14px; border: 1px solid var(--bord); border-radius: 18px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.segment:hover { background: var(--piste); }
+.segment[aria-checked="true"] { border-color: var(--texte); background: var(--texte); color: var(--fond); }
+
+.interrupteur, .bascule { position: relative; flex: none; width: 44px; height: 26px; margin: 0; border-radius: 13px; background: color-mix(in srgb, var(--haut) 62%, var(--faible)); appearance: none; cursor: pointer; }
+/* Plus facile à toucher que ce qu'on voit. */
+.interrupteur::after { content: ""; position: absolute; inset: -7px; }
+.interrupteur i, .bascule::before { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--fond); }
+[aria-checked="true"].interrupteur, .bascule:checked { background: var(--texte); }
+[aria-checked="true"].interrupteur > i, .bascule:checked::before { transform: translateX(18px); }
+
+/* ---------- La photo d'un artiste : pas de vraie photo, une silhouette teintée ---------- */
+.rond { position: relative; flex: none; display: grid; width: var(--photo); height: var(--photo); }
+.rond > span { display: grid; place-items: center; border-radius: 50%; overflow: hidden; background: linear-gradient(160deg, oklch(.5 .055 var(--teinte)), oklch(.34 .05 var(--teinte))); color: oklch(.95 .02 var(--teinte)); font-weight: 600; font-size: 21px; line-height: 1; letter-spacing: .01em; }
+[data-clarte="clair"] .rond > span { background: linear-gradient(160deg, oklch(.9 .035 var(--teinte)), oklch(.82 .05 var(--teinte))); color: oklch(.36 .06 var(--teinte)); }
+/* L'anneau : trois réponses de Claude attendent. */
+.rond::before { content: ""; position: absolute; inset: -4px; border-radius: 50%; padding: 2px; background: none; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.anneau-pret::before, .anneau-ecrit::before { background: var(--anneau); }
+.anneau-ecrit::before { background: conic-gradient(transparent 25%, #ffc23d, #ff5a36, #e3257b, #8f3ff0); }
+/* Trié : un petit point vert, là où une messagerie met « en ligne ». */
+.pastille { position: absolute; right: 0; bottom: 0; width: 15px; height: 15px; border-radius: 50%; border: 3px solid var(--fond); background: var(--rond-trie); }
+/* La deuxième lettre ne sert que dans la liste repliée, quand deux artistes ont la même initiale. */
+.lettre-2 { display: none; }
+.liste-replie .liste .lettre-2 { display: inline; }
+.liste-replie .rond .deux { font-size: 18px; }
+.rond-28 { --photo: 28px; } .rond-28 > span { font-size: 12px; }
+.rond-44 { --photo: 44px; } .rond-44 > span { font-size: 17px; }
+.rond-96 { --photo: 96px; } .rond-96 > span { font-size: 36px; }
+
+/* ---------- Groupes et lignes ---------- */
+.groupe { margin-bottom: 32px; }
+.groupe-titre { padding-bottom: 12px; font-size: var(--t16); font-weight: 700; }
+.groupe-mot { padding-bottom: 16px; color: var(--second); }
+.groupe-corps { border: 1px solid var(--trait); border-radius: 16px; overflow: hidden; }
+.ligne { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: calc(var(--ligne) - 16px); padding: 10px 20px; }
+.groupe-corps > * + *::before, .groupe-corps ul:not(.notes) > li + li::before { content: ""; position: absolute; top: 0; left: 20px; right: 20px; height: 1px; background: var(--trait); }
+.groupe-corps > *, .groupe-corps ul > li { position: relative; }
+button.ligne:hover, label.ligne:hover { background: var(--piste); }
+.groupe-corps :focus-visible { outline-offset: -2px; border-radius: 14px; }
+.ligne > .icone:last-child:not(:first-child) { color: var(--faible); }
+.ligne-texte { flex: 1; min-width: 0; display: grid; gap: 2px; overflow-wrap: anywhere; }
+.ligne-detail { color: var(--second); font-size: var(--t12); line-height: 1.35; overflow-wrap: anywhere; }
+.ligne-valeur { max-width: 60%; color: var(--second); text-align: right; overflow-wrap: anywhere; }
+.ligne-danger { color: var(--a-trier); }
+.point-rouge { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--rond-a-trier); }
+.lien-ligne { color: var(--accent); font-weight: 600; }
+
+/* Champ qui s'enregistre en le quittant */
+.propriete { display: flex; align-items: center; min-height: calc(var(--ligne) - 16px); padding: 8px 12px 8px 20px; }
+.propriete label { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.propriete label > span { color: var(--second); font-size: var(--t12); }
+.saisie { width: 100%; min-height: 22px; padding: 0; border: 0; background: none; text-overflow: ellipsis; }
+.saisie-multi { display: block; resize: none; field-sizing: content; max-height: 40vh; }
+.saisie:focus-visible { outline: none; }
+/* La ligne qu'on remplit s'éclaire en entier. */
+.propriete:has(.saisie:focus-visible), .ligne:has(.saisie:focus-visible) { background: var(--haut); }
+.saisie[aria-invalid] { color: var(--a-trier); text-decoration: underline wavy; text-underline-offset: .25em; }
+.saisie.enregistre { color: var(--trie); }
+.saisie[data-vide]:not(:focus) { color: var(--faible); }
+.saisie-courte { width: 5rem; text-align: right; }
+.saisie-date { width: 9rem; }
+.saisie-libre { width: 100%; padding: 12px 16px; border: 1px solid var(--bord); border-radius: 12px; background: none; resize: none; field-sizing: content; }
+.saisie-libre:focus-visible { outline: none; border-color: var(--second); }
+input[type="color"] { width: 38px; height: 38px; margin: -4px 0; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+input[type="color"]::-webkit-color-swatch-wrapper { padding: 5px; }
+input[type="color"]::-webkit-color-swatch { border: 1px solid var(--bord); border-radius: 50%; }
+
+.repli { margin-bottom: 12px; }
+.repli > summary { display: flex; align-items: center; gap: 8px; min-height: 44px; border-radius: 8px; font-weight: 600; cursor: pointer; list-style: none; }
+.repli > summary::-webkit-details-marker { display: none; }
+.repli > summary .second { font-weight: 400; }
+.repli > summary > .icone { margin-left: auto; color: var(--faible); }
+.repli[open] > summary > .icone { transform: scaleY(-1); }
+
+/* ---------- Menu « ··· » ---------- */
+.menu { position: fixed; inset: auto; margin: 0; min-width: 266px; max-width: min(24rem, calc(100vw - 16px)); max-height: calc(100vh - 16px); overflow-y: auto; padding: 8px; border: 0; border-radius: 16px; background: var(--carte); color: var(--texte); box-shadow: 0 4px 24px rgb(0 0 0 / .35); }
+.menu button { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; min-height: 48px; padding: 8px 16px; border-radius: 8px; }
+.menu button:hover, .menu button:focus-visible { background: var(--survol); outline: none; }
+.menu button.danger { color: var(--a-trier); }
+.menu button.danger:is(:hover, :focus-visible), .question-boutons .non-merci:hover, .feuille .ligne.danger:hover { color: var(--a-trier-survol) !important; }
+.question-boutons .oui:hover, .feuille button.ligne:hover .lien-ligne { color: var(--accent-survol) !important; }
+.menu hr { height: 1px; margin: 8px -8px; border: 0; background: var(--filet); }
+[data-clarte="clair"] .menu { box-shadow: 0 4px 24px rgb(0 0 0 / .16); }
+.petit .menu { inset: auto 8px 8px; width: auto; max-width: none; }
+.petit .menu::backdrop { background: rgb(0 0 0 / .65); }
+
+/* ---------- Boîtes, au centre ---------- */
+.feuille { width: min(400px, calc(100vw - 32px)); max-width: none; max-height: calc(100vh - 40px); padding: 0; border: 0; border-radius: 16px; background: var(--carte); color: inherit; }
+.feuille::backdrop { background: rgb(0 0 0 / .65); }
+.feuille-corps { padding-bottom: 12px; }
+.feuille-tete { position: sticky; top: 0; z-index: 1; display: grid; grid-template-columns: minmax(64px, auto) minmax(0, 1fr) minmax(64px, auto); align-items: center; gap: 8px; min-height: 48px; padding: 0 12px; border-bottom: 1px solid var(--filet); background: var(--carte); }
+.feuille-tete h2 { font-weight: 600; text-align: center; overflow-wrap: anywhere; }
+.feuille-tete > :last-child { justify-self: end; }
+.feuille-tete > :first-child .texte-bouton { color: var(--texte); font-weight: 400; }
+.feuille-intro { padding: 16px 16px 4px; color: var(--second); }
+.feuille .groupe-corps { border: 0; border-radius: 0; }
+.feuille .ligne { min-height: 48px; padding: 8px 16px; }
+.feuille .groupe-corps > * + *::before, .feuille .groupe-corps ul:not(.notes) > li + li::before { background: var(--filet); left: 0; right: 0; }
+.feuille .groupe-corps + .groupe-corps, .feuille .groupe + .groupe-corps { border-top: 1px solid var(--filet); }
+.feuille .groupe { margin: 0; border-top: 1px solid var(--filet); }
+.feuille button.ligne:hover, .feuille label.ligne:hover { background: var(--survol); }
+.feuille .second, .feuille .ligne-detail, .feuille .ligne-valeur { color: color-mix(in srgb, var(--second) 88%, var(--texte)); }
+.feuille .gris, .feuille .bouton.danger { background: var(--survol); }
+.feuille .bouton.danger { color: var(--a-trier-survol); }
+.feuille-bas { display: flex; justify-content: center; gap: 8px; padding: 16px 20px 8px; border-top: 1px solid var(--filet); }
+.formulaire > .faute { padding: 12px 16px 4px; }
+.champ { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; min-height: 48px; padding: 6px 16px; }
+.champ:has(:focus-visible):not(.champ-coche) { background: var(--survol); }
+.champ-nom { flex: 0 1 auto; min-width: 7rem; }
+.champ input:not(.bascule), .champ textarea { flex: 1 1 9rem; width: 0; min-height: 32px; border: 0; background: none; padding: 0; }
+.champ input:not(.bascule) { text-align: right; }
+/* La flèche des suggestions décalait le texte : elles s'ouvrent en touchant le champ. */
+.champ input[list]::-webkit-calendar-picker-indicator { display: none !important; }
+.champ input[type="date"] { flex: 0 1 9.5rem; width: auto; margin-left: auto; }
+input[type="date"]::-webkit-calendar-picker-indicator { width: 18px; height: 18px; margin: 0 0 0 8px; padding: 0; background: url("./calendrier.svg") center / 18px no-repeat; opacity: 1; cursor: pointer; }
+.champ textarea { flex-basis: 100%; width: 100%; resize: none; field-sizing: content; max-height: 45vh; }
+.champ-texte { padding-block: 10px; }
+.champ-texte .champ-nom:not(.cache) { color: color-mix(in srgb, var(--second) 88%, var(--texte)); font-size: var(--t12); }
+.champ-coche { cursor: pointer; }
+.champ-coche .bascule { margin-left: auto; }
+.feuille .interrupteur, .feuille .bascule { background: color-mix(in srgb, var(--carte) 55%, var(--faible)); }
+.feuille .bascule:checked { background: var(--texte); }
+.champ :focus-visible:not(.bascule) { outline: none; }
+.champ-choix { padding: 12px 16px; }
+.champ-choix .segments { display: flex; flex-wrap: nowrap; gap: 6px; }
+.champ-choix .segment { flex: 1 1 auto; padding: 0 8px; }
+.feuille .segment { border-color: color-mix(in srgb, var(--carte) 60%, var(--faible)); }
+.feuille .segment:hover { background: var(--survol); }
+.feuille .segment[aria-checked="true"] { border-color: var(--texte); background: var(--texte); }
+.raccourcis { display: flex; gap: 8px; width: 100%; padding: 4px 0 6px; }
+.raccourcis .bouton { flex: 1; padding-inline: 6px; }
+/* Une question : le titre, une phrase, et les réponses empilées. */
+.feuille-question .feuille-corps { padding: 0; text-align: center; }
+.question { padding: 32px 32px 0; font-size: var(--t20); font-weight: 400; overflow-wrap: anywhere; }
+.question-texte { padding: 8px 32px 0; color: color-mix(in srgb, var(--second) 88%, var(--texte)); overflow-wrap: anywhere; }
+.question-boutons { display: grid; margin-top: 32px; }
+.question-boutons button { min-height: 48px; padding: 4px 8px; border-top: 1px solid var(--filet); text-align: center; }
+.question-boutons button:hover { background: var(--survol); }
+.question-boutons button:focus-visible { outline-offset: -4px; border-radius: 14px; }
+.question-boutons .oui { color: var(--accent); font-weight: 700; }
+.question-boutons .non-merci { color: var(--a-trier); font-weight: 700; }
+.coche-ronde { appearance: none; display: grid; place-items: center; width: 24px; height: 24px; margin: 0; flex: none; border: 1.5px solid var(--faible); border-radius: 50%; }
+.coche-ronde:checked { border-color: var(--plein); background: var(--plein); }
+.coche-ronde:checked::after { content: ""; width: 6px; height: 11px; margin-top: -3px; border: solid var(--sur-plein); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.petit .feuille:not(.feuille-question) { width: 100vw; max-height: calc(100vh - 40px); margin: auto 0 0; border-radius: 16px 16px 0 0; }
+
+/* ---------- Petit message : en bas, ou en haut de la conversation pour ne cacher ni le dernier message ni la réponse ---------- */
+#toasts { position: fixed; inset: auto 0 20px; display: grid; justify-items: center; gap: 8px; width: auto; height: auto; margin: 0; padding: 0 16px; border: 0; background: none; color: inherit; overflow: visible; pointer-events: none; }
+#toasts:not(:popover-open) { display: none; }
+.petit #toasts { bottom: 76px; }
+.ecran-messages:not(.petit) #toasts, .petit.dans-page #toasts { inset: 87px 0 auto; }
+.ecran-messages:not(.petit) #toasts { left: calc(var(--rail) + var(--liste)); right: var(--fiche); }
+body:not(.ecran-messages, .petit) #toasts { left: var(--rail); }
+.ecran-parametres:not(.etroit) #toasts { left: calc(var(--rail) + var(--pages)) !important; }
+.toast { display: flex; align-items: center; gap: 12px; max-width: 34rem; min-height: 48px; padding: 6px 16px; border-radius: 12px; background: var(--carte); color: var(--texte); box-shadow: 0 4px 24px rgb(0 0 0 / .4); pointer-events: auto; }
+[data-clarte="clair"] .toast { background: #262626; color: #f5f5f5; }
+[data-clarte="clair"] .toast .texte-bouton { color: #6cc0ff; }
+[data-clarte="clair"] .toast .rond-bouton { color: inherit; }
+.toast-texte { overflow-wrap: anywhere; max-height: 9em; overflow-y: auto; }
+.toast-erreur > .icone { color: #ff6b76; }
+
+/* ---------- États vides ---------- */
+.rien { display: grid; justify-items: center; gap: 4px; padding: 48px 24px; color: var(--second); text-align: center; overflow-wrap: anywhere; }
+.vide { display: grid; align-content: center; justify-items: center; gap: 8px; height: 100%; padding: 32px; text-align: center; }
+.vide h2 { font-size: var(--t20); font-weight: 400; }
+.vide .bouton { margin-top: 16px; }
+.vide-rond { display: grid; place-items: center; width: 96px; height: 96px; margin-bottom: 8px; border-radius: 50%; border: 2px solid var(--texte); }
+.trois-points { display: inline-flex; gap: 4px; }
+.trois-points i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }

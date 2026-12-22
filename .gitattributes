@@ -1,0 +1,5 @@
+# Les mêmes fichiers sous Windows et sous Linux.
+* text=auto eol=lf
+*.png binary
+*.ico binary
+*.xlsx binary

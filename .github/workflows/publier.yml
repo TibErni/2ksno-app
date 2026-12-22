@@ -1,0 +1,115 @@
+# Fabrique, essaie sur un vrai Windows, puis publie une version. Rien n'est publié si une étape échoue.
+#   - une étiquette « v1.2.1 » poussée, égale à la version de package.json ;
+#   - ou à la main (onglet Actions) : tout est fabriqué et essayé, et publié seulement si la case est cochée.
+name: Publier
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      publier:
+        description: Publier si tout passe
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: publier
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  PLAYWRIGHT: '1.63.0'
+
+jobs:
+  tests:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: L'étiquette et la version sont les mêmes
+        if: github.ref_type == 'tag'
+        run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
+      # Electron ne se télécharge plus à l'installation : tout de suite, sinon plusieurs tests le font ensemble et se gênent.
+      - run: npm ci
+      - run: npx --no install-electron
+      - name: Navigateur pour les essais de l'interface
+        run: |
+          npm install --no-save --no-package-lock "playwright@$PLAYWRIGHT"
+          npx playwright install ${{ runner.os == 'Linux' && '--with-deps' || '' }} chromium
+      - name: NSIS
+        if: runner.os == 'Linux'
+        run: sudo apt-get install -y nsis xvfb
+      - run: npm run mcp
+      - run: node scripts/verifier-public.mjs --historique
+      - run: ${{ runner.os == 'Linux' && 'xvfb-run -a' || '' }} npm test
+
+  windows:
+    needs: tests
+    runs-on: windows-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npx --no install-electron
+      - name: NSIS
+        run: test -f "/c/Program Files (x86)/NSIS/makensis.exe" || choco install nsis -y --no-progress
+      - run: npm run windows
+      - name: Installer, vérifier, mettre à jour, désinstaller
+        run: node scripts/essayer-installateur.mjs dist/2KSNO-Installation.exe
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: installateur
+          path: |
+            dist/2KSNO-Installation.exe
+            dist/version.json
+          if-no-files-found: error
+          retention-days: 14
+
+  publier:
+    needs: windows
+    if: github.ref_type == 'tag' || inputs.publier
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: installateur
+      - name: Le fichier est bien celui de version.json
+        run: echo "$(jq -r .sha256 version.json)  2KSNO-Installation.exe" | sha256sum --check
+      - name: Publier
+        run: |
+          version="v$(jq -r .version version.json)"
+          if gh release view "$version" > /dev/null 2>&1; then echo "$version est déjà publiée : change la version dans package.json."; exit 1; fi
+          jq -r '.notes[] | "- " + .' version.json > notes.md
+          # D'abord en brouillon : personne ne voit une version à moitié envoyée.
+          gh release create "$version" 2KSNO-Installation.exe version.json --draft --target "$GITHUB_SHA" --title "2KSNO ${version#v}" --notes-file notes.md
+          gh release edit "$version" --draft=false --latest

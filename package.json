@@ -1,0 +1,27 @@
+{
+  "name": "2ksno",
+  "productName": "2KSNO",
+  "version": "1.2.0",
+  "description": "2KSNO : artistes, DM, to-do et prods au même endroit",
+  "author": "2KSNO",
+  "private": true,
+  "maj": { "depot": "TibErni/2ksno-app" },
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test \"test/**/*.test.js\" \"test/**/*.test.mjs\"",
+    "mcp": "node scripts/construire-mcp.mjs",
+    "windows": "node scripts/construire-windows.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.24.0",
+    "exceljs": "^4.4.0"
+  },
+  "devDependencies": {
+    "@anthropic-ai/mcpb": "^2.1.2",
+    "@electron/packager": "^20.3.1",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "electron": "^45.8.2",
+    "esbuild": "^0.28.2"
+  }
+}

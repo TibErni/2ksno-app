@@ -1,0 +1,75 @@
+/* Fondations. Les couleurs viennent de js/theme.js, les largeurs de js/panneaux.js. 1rem = le corps du texte (14 px au départ). */
+html {
+  --police: "Segoe UI", system-ui, -apple-system, Inter, "Segoe UI Emoji", sans-serif;
+  --police-code: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  --corps: 14px;
+  --t11: .7857rem; --t12: .8571rem; --t13: .9286rem; --t15: 1.0714rem; --t16: 1.1429rem; --t20: 1.4286rem; --t24: 1.7143rem;
+  --ligne: 72px;
+  --photo: 56px;
+  --marge: 24px;
+  --pages: min(397px, (100vw - var(--rail, 72px)) * .36); /* la liste des pages, dans Paramètres */
+  --anneau: linear-gradient(45deg, #ffc23d, #ff5a36 35%, #e3257b 65%, #8f3ff0);
+  background: var(--fond, transparent); /* avant le thème : la couleur de la fenêtre */
+  font-size: var(--corps); height: 100%;
+}
+[data-densite="compact"] { --ligne: 60px; --photo: 44px; }
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; height: 100%; display: grid; grid-template: minmax(0, 1fr) / var(--rail, 72px) minmax(0, 1fr); overflow: hidden;
+  font: 1rem/1.2857 var(--police); color: var(--texte); background: var(--fond); visibility: hidden;
+  accent-color: var(--accent); -webkit-font-smoothing: antialiased;
+}
+body.pret-a-voir { visibility: visible; }
+body.sans-rail { grid-template-columns: minmax(0, 1fr); }
+body.sans-rail #rail { display: none; }
+#scene { position: relative; min-width: 0; min-height: 0; overflow: hidden auto; }
+::-webkit-scrollbar { display: none; } /* une barre fine la remplace, sans décaler le contenu : barres.js */
+.barre { position: fixed; z-index: 3; width: 10px; } /* juste à côté de la prise du panneau */
+.barre::after { content: ""; position: absolute; inset: 2px 2px; border-radius: 3px; background: color-mix(in srgb, var(--faible) 55%, transparent); }
+.barre:hover::after, .barre:active::after { background: var(--faible); }
+
+h1, h2, h3, p, ol, ul, dl, dd, pre { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+h1, h2, h3 { line-height: 1.25; font-weight: 700; }
+h1 { font-size: var(--t20); }
+h2 { font-size: var(--t16); }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; padding: 0; text-align: inherit; }
+b { font-weight: 600; }
+::selection { background: var(--plein); color: var(--sur-plein); }
+::placeholder { color: var(--faible); opacity: 1; }
+input[type="search"]::-webkit-search-cancel-button { display: none; }
+:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#scene:focus-visible { outline: none; }
+
+.second { color: var(--second); }
+.faute { color: var(--a-trier); overflow-wrap: anywhere; }
+.cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.dm { unicode-bidi: isolate; overflow-wrap: anywhere; white-space: pre-wrap; }
+.icone { flex: none; display: block; }
+.mot-relance { color: var(--relance); }
+.mot-nouveau { color: var(--nouveau); }
+.mot-pret, .mot-claude { color: var(--accent); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .bouton, .rond-bouton, .segment, .rail-ecran > *, .ligne, .artiste, .interrupteur, .interrupteur i, .bascule, .bascule::before, .case span, .chevron, .poignee::before { transition: background-color .12s, color .12s, transform .12s, opacity .12s; }
+  .rail-ecran:hover .icone { transform: scale(1.06); }
+  .toast { animation: monter .18s ease-out; }
+  .menu { animation: ouvrir .12s ease-out; }
+  dialog[open] { animation: ouvrir .16s cubic-bezier(.2, .8, .3, 1); }
+  dialog[open]::backdrop { animation: voile .16s; }
+  .petit [data-page="conversation"] #volet-conversation, .petit [data-page="fiche"] #volet-fiche { animation: glisser .2s cubic-bezier(.2, .8, .3, 1); }
+  .trois-points i { animation: point 1.2s infinite; }
+  .trois-points i:nth-child(2) { animation-delay: .15s; }
+  .trois-points i:nth-child(3) { animation-delay: .3s; }
+  .anneau-ecrit::before { animation: tourner 2.4s linear infinite; }
+  @keyframes monter { from { opacity: 0; transform: translateY(10px); } }
+  @keyframes ouvrir { from { opacity: 0; transform: scale(1.04); } }
+  @keyframes voile { from { opacity: 0; } }
+  @keyframes glisser { from { opacity: .4; transform: translateX(28px); } }
+  @keyframes point { 0%, 60%, 100% { opacity: .35; } 30% { opacity: 1; } }
+  @keyframes tourner { to { transform: rotate(1turn); } }
+}
