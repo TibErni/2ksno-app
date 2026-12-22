@@ -260,7 +260,7 @@ test('l\'application, le pont et le vrai client MCP', { skip, timeout: 90000 }, 
   await t.test('coupure brutale : pont.json périmé, puis réouverture', async () => {
     const processus = appli.process();
     const fini = new Promise((r) => { processus.once('exit', r); });
-    processus.kill('SIGKILL');
+    process.kill(await appli.evaluate(() => process.pid), 'SIGKILL'); // sous Windows, `processus` est le cmd.exe qui l'a lancée
     await fini;
     assert.equal(fs.existsSync(path.join(donnees, 'pont.json')), true);
     assert.match((await outil('todo')).texte, /fermée/);

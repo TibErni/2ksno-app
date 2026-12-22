@@ -18,6 +18,17 @@ const playwright = (() => {
 })();
 const skip = !playwright ? 'playwright absent' : !process.env.DISPLAY && process.platform === 'linux' ? 'pas d\'écran (xvfb-run)' : false;
 
+/** Sous Windows, un fichier reste tenu un instant après la fermeture. */
+async function lireLibre(fichier) {
+  for (let n = 0; ; n++) {
+    try { return fs.readFileSync(fichier); } catch (e) {
+      if (e.code === 'ENOENT') return Buffer.alloc(0);
+      if (n === 50 || !['EBUSY', 'EPERM', 'EACCES'].includes(e.code)) throw e;
+    }
+    await new Promise((r) => { setTimeout(r, 100); });
+  }
+}
+
 test('de la clé à la réponse enregistrée, par window.api.claude', { skip, timeout: 60000 }, async (t) => {
   const racine = fs.mkdtempSync(path.join(os.tmpdir(), '2ksno-claude-e2e-'));
   const pages = path.join(racine, 'page');
@@ -63,10 +74,10 @@ test('de la clé à la réponse enregistrée, par window.api.claude', { skip, ti
   assert.equal(faux.demandes.every((d) => d.entetes.authorization === `Bearer ${CLE}`), true, "jamais la clé de l'ordinateur");
   const tout = JSON.stringify([await page.evaluate(() => window.etats), await page.evaluate(() => window.api.appel('reglages'))]);
   assert.equal(tout.includes(CLE.slice(8, 20)), false);
-  for (const f of fs.readdirSync(donnees, { recursive: true, withFileTypes: true }).filter((x) => x.isFile())) assert.equal(fs.readFileSync(path.join(f.parentPath, f.name)).includes(CLE.slice(8, 20)), false, f.name);
 
   // Relancée : la clé est relue.
   await appli.close();
+  for (const f of fs.readdirSync(donnees, { recursive: true, withFileTypes: true }).filter((x) => x.isFile())) assert.equal((await lireLibre(path.join(f.parentPath, f.name))).includes(CLE.slice(8, 20)), false, f.name);
   page = await lancer();
   assert.equal((await page.evaluate(() => window.api.claude.etat())).cle, '…WXYZ');
   assert.equal((await page.evaluate(() => window.api.claude.retirerCle())).cle, null);
