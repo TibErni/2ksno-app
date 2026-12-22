@@ -1482,6 +1482,7 @@ cas('mise à jour prête : une ligne dans le rail, et rien sans l’accord de Sn
   await ligne.click();
   await boiteDe(p).getByText('@aube.lente').waitFor();
   await boiteDe(p).getByRole('button', { name: 'Plus tard' }).click();
+  await calme(p); // la boîte rend le curseur juste après s'être fermée : une touche plus rapide irait ailleurs
   assert.equal(await p.evaluate(() => window.installe), 0);
   // Mis de côté avec Échap : il compte toujours
   await p.press(c('texte-aube.lente'), 'Escape');
